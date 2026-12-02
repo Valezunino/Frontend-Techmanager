@@ -1,0 +1,34 @@
+<section class="page-heading"><div><p class="kicker">MERCADO CENTRAL / CAJA</p><h1>Gestión de caja</h1><p class="muted">Apertura, movimientos de efectivo y cierre de jornada.</p></div><button class="btn btn-outline" (click)="cargar()" [disabled]="cargando() || guardando()">Actualizar</button></section>
+@if(error()){<p class="error" role="alert">{{error()}}</p>}
+@if(exito()){<p class="success-note" role="status">{{exito()}}</p>}
+@if(cargando()){<div class="panel empty-state">Consultando caja…</div>}
+@else if(disponible()){
+  @if(caja(); as c){
+    <div class="page-heading"><div><span class="badge success">Caja abierta #{{c.id}}</span><p class="muted">Desde {{c.fecha_apertura | date:'dd/MM/yyyy HH:mm':'-0300'}}</p></div></div>
+    <div class="stats-grid">
+      <article class="stat-card"><span class="stat-label">Monto inicial</span><div class="mc-caja-valor">{{moneda(c.monto_inicial)}}</div></article>
+      <article class="stat-card"><span class="stat-label">Ventas en efectivo</span><div class="mc-caja-valor">{{moneda(c.ventas_efectivo)}}</div></article>
+      <article class="stat-card"><span class="stat-label">Ventas otros medios</span><div class="mc-caja-valor">{{moneda(c.ventas_otros)}}</div></article>
+      <article class="stat-card"><span class="stat-label">Efectivo esperado</span><div class="mc-caja-valor">{{moneda(c.efectivo_esperado)}}</div></article>
+    </div>
+    <div class="cards-2">
+      <section class="panel"><div class="panel-head"><h2>Registrar movimiento</h2></div><form class="panel-body" (ngSubmit)="registrar()" #mov="ngForm">
+        <p>Ingresos: <strong>{{moneda(c.ingresos)}}</strong> · Egresos: <strong>{{moneda(c.egresos)}}</strong></p>
+        <div class="form-field"><label class="form-label" for="tipo">Tipo</label><select id="tipo" class="field" name="tipo" [(ngModel)]="tipo"><option value="INGRESO">Ingreso</option><option value="EGRESO">Egreso</option></select></div>
+        <div class="form-field"><label class="form-label" for="monto">Monto en efectivo</label><input id="monto" class="field" name="monto" type="number" min="0.01" step="0.01" [(ngModel)]="monto" required></div>
+        <div class="form-field"><label class="form-label" for="concepto">Concepto</label><input id="concepto" class="field" name="concepto" [(ngModel)]="concepto" maxlength="250" required></div>
+        <button class="btn btn-primary" [disabled]="mov.invalid || guardando()">Registrar movimiento</button>
+      </form></section>
+      <section class="panel"><div class="panel-head"><h2>Cierre de caja</h2></div><form class="panel-body" (ngSubmit)="cerrar()" #cierre="ngForm">
+        <p class="muted">Contá solo el efectivo físico. Los cobros electrónicos no forman parte del arqueo.</p><p>Efectivo esperado: <strong>{{moneda(c.efectivo_esperado)}}</strong></p>
+        <div class="form-field"><label class="form-label" for="contado">Efectivo contado</label><input id="contado" class="field" name="contado" type="number" min="0" step="0.01" [(ngModel)]="efectivoContado" required></div>
+        <button class="btn btn-danger" [disabled]="cierre.invalid || guardando()">Cerrar caja</button>
+      </form></section>
+    </div>
+    <section class="panel mc-caja-seccion"><div class="panel-head"><h2>Últimos movimientos de efectivo</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Monto</th></tr></thead><tbody>@for(m of c.movimientos;track m.id){<tr><td>{{m.fecha | date:'dd/MM HH:mm':'-0300'}}</td><td>{{m.tipo}}</td><td>{{m.concepto}}</td><td>{{moneda(m.monto)}}</td></tr>}@empty{<tr><td colspan="4">No hay movimientos manuales.</td></tr>}</tbody></table></div></section>
+  }@else{
+    <section class="panel"><div class="panel-head"><h2>Abrir caja</h2><span class="badge warning">Sin caja abierta</span></div><form class="panel-body" (ngSubmit)="abrir()" #apertura="ngForm"><div class="form-field"><label class="form-label" for="inicial">Monto inicial en efectivo</label><input id="inicial" class="field" name="inicial" type="number" min="0" step="0.01" [(ngModel)]="montoInicial" required></div><button class="btn btn-primary" [disabled]="apertura.invalid || guardando()">Abrir caja</button></form></section>
+  }
+}
+<section class="panel mc-caja-seccion"><div class="panel-head"><h2>Historial de cajas</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Caja</th><th>Apertura</th><th>Cierre</th><th>Estado</th><th>Acción</th></tr></thead><tbody>@for(h of historial();track h.id){<tr><td>#{{h.id}}</td><td>{{h.fecha_apertura | date:'dd/MM HH:mm':'-0300'}}</td><td>{{h.fecha_cierre ? (h.fecha_cierre | date:'dd/MM HH:mm':'-0300') : '—'}}</td><td>{{h.fecha_cierre ? 'Cerrada' : 'Abierta'}}</td><td><button class="btn btn-outline btn-small" (click)="verDetalle(h.id)" [disabled]="detalleCargando()">Ver detalle</button></td></tr>}@empty{<tr><td colspan="5">Sin registros para mostrar.</td></tr>}</tbody></table></div></section>
+@if(detalle();as d){<section class="panel mc-caja-seccion"><div class="panel-head"><h2>Detalle de caja #{{d.id}}</h2><button class="btn btn-outline btn-small" (click)="detalle.set(null)">Ocultar</button></div><div class="panel-body"><div class="form-grid"><p>Ventas totales: <strong>{{moneda(d.total_ventas)}}</strong></p><p>Ventas efectivo: {{moneda(d.ventas_efectivo)}}</p><p>Ingresos: {{moneda(d.ingresos)}}</p><p>Egresos: {{moneda(d.egresos)}}</p><p>Efectivo esperado: <strong>{{moneda(d.efectivo_esperado)}}</strong></p>@if(d.efectivo_contado !== null){<p>Contado: {{moneda(d.efectivo_contado)}}</p><p>Diferencia: <strong>{{moneda(d.diferencia ?? 0)}}</strong></p>}</div><div class="table-wrap"><table class="data-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Monto</th></tr></thead><tbody>@for(m of d.movimientos;track m.id){<tr><td>{{m.fecha | date:'dd/MM HH:mm':'-0300'}}</td><td>{{m.tipo}}</td><td>{{m.concepto}}</td><td>{{moneda(m.monto)}}</td></tr>}@empty{<tr><td colspan="4">Sin movimientos manuales.</td></tr>}</tbody></table></div></div></section>}
