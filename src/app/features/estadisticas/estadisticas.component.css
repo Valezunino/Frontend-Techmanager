@@ -1,0 +1,8 @@
+.mc-est-fecha { justify-content: flex-start; }
+.mc-est-fecha .field { width: auto; max-width: 100%; }
+.mc-est-valor { font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 750; margin-top: 8px; overflow-wrap: anywhere; }
+.mc-est-barra { margin: 0 0 16px; }
+.mc-est-barra > div:first-child { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; font-size: .85rem; }
+.mc-est-fondo { background: #e2e8f0; height: 10px; border-radius: 10px; overflow: hidden; margin-top: 7px; }
+.mc-est-fondo > div { height: 100%; background: #28633f; border-radius: 10px; }
+.mc-est-tabla { margin-top: 18px; }

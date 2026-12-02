@@ -1,0 +1,18 @@
+<section class="page-heading"><div><p class="kicker">MERCADO CENTRAL / INFORMES</p><h1>Estadísticas diarias</h1><p class="muted">Ventas y movimientos de efectivo del día, en horario argentino.</p></div></section>
+<form class="panel toolbar mc-est-fecha" (ngSubmit)="cargar()"><label for="fecha">Fecha</label><input id="fecha" class="field" name="fecha" type="date" [(ngModel)]="fecha" required><button class="btn btn-primary" [disabled]="cargando() || !fecha">Consultar</button></form>
+@if(error()){<p class="error" role="alert">{{error()}}</p>}
+@if(cargando()){<div class="panel empty-state">Consultando estadísticas…</div>}
+@if(datos();as d){
+  <p class="muted">Resultados de {{d.fecha}}</p>
+  <div class="stats-grid">
+    <article class="stat-card"><span class="stat-label">Total vendido</span><div class="mc-est-valor">{{moneda(d.total_vendido)}}</div></article>
+    <article class="stat-card"><span class="stat-label">Ventas realizadas</span><div class="mc-est-valor">{{d.cantidad_ventas}}</div></article>
+    <article class="stat-card"><span class="stat-label">Ticket promedio</span><div class="mc-est-valor">{{moneda(d.ticket_promedio)}}</div></article>
+    <article class="stat-card"><span class="stat-label">Movimientos manuales netos</span><div class="mc-est-valor">{{moneda(d.ingresos-d.egresos)}}</div></article>
+  </div>
+  <div class="cards-2">
+    <section class="panel"><div class="panel-head"><h2>Ventas por medio de pago</h2></div><div class="panel-body">@for(m of d.medios_pago;track m.medio_pago){<div class="mc-est-barra"><div><strong>{{m.medio_pago}}</strong><span>{{moneda(m.total)}} · {{m.cantidad_ventas}} ventas</span></div><div class="mc-est-fondo"><div [style.width.%]="porcentaje(m.total,d.total_vendido)"></div></div></div>}@empty{<p class="muted">No hay ventas para este día.</p>}</div></section>
+    <section class="panel"><div class="panel-head"><h2>Movimientos de efectivo</h2></div><div class="panel-body"><p>Ingresos manuales: <strong>{{moneda(d.ingresos)}}</strong></p><p>Egresos manuales: <strong>{{moneda(d.egresos)}}</strong></p><p class="muted">No se suman como ventas. El saldo de una caja se consulta en su propio módulo.</p></div></section>
+  </div>
+  <section class="panel mc-est-tabla"><div class="panel-head"><h2>Productos con mayor importe vendido</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Producto</th><th>Cantidad</th><th>Total</th></tr></thead><tbody>@for(p of d.productos;track p.producto_id+'|'+p.nombre_producto+'|'+p.unidad_venta){<tr><td>{{p.nombre_producto}}</td><td>{{p.cantidad}} {{p.unidad_venta==='KG'?'kg':'u.'}}</td><td>{{moneda(p.total)}}</td></tr>}@empty{<tr><td colspan="3">Todavía no hay productos vendidos para este día.</td></tr>}</tbody></table></div></section>
+}
