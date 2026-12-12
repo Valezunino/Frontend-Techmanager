@@ -1,0 +1,2 @@
+.mc-caja-valor { font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 750; margin-top: 8px; overflow-wrap: anywhere; }
+.mc-caja-seccion { margin-top: 18px; }
