@@ -18,6 +18,8 @@ export const routes: Routes = [
   { path: 'marcas', component: CatalogoComponent, canActivate: [authGuard], data: { tipo: 'marcas' } },
   { path: 'stock', loadComponent: () => import('./features/stock/stock.component').then(m => m.StockComponent), canActivate: [authGuard] },
   { path: 'ventas', loadComponent: () => import('./features/ventas/ventas.component').then(m => m.VentasComponent), canActivate: [authGuard] },
+  { path: 'caja', loadComponent: () => import('./features/caja/caja.component').then(m => m.CajaComponent), canActivate: [authGuard] },
+  { path: 'estadisticas', loadComponent: () => import('./features/estadisticas/estadisticas.component').then(m => m.EstadisticasComponent), canActivate: [authGuard] },
   { path: 'usuarios', component: UsuariosComponent, canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: 'dashboard' }
 ];
