@@ -1,0 +1,29 @@
+/* Identidad provisional y estilos de inventario y ventas. */
+.kicker,.link-text,.stat-icon { color:#28633f; }
+.btn-primary { background:#28633f; color:white; }
+.btn-primary:hover:not(:disabled) { background:#163b29; }
+.btn:focus-visible,.field:focus-visible,.search-input:focus-visible,.mc-producto-btn:focus-visible { outline:2px solid #368652; outline-offset:2px; }
+.panel,.stat-card { border-color:#dae5da; }
+.login-layout { display:grid; grid-template-columns:1fr 1fr; max-width:1000px; margin:24px auto; background:white; border-radius:16px; overflow:hidden; border:1px solid #dae5da; }
+.login-art { background:#163b29; color:white; padding:40px; display:flex; flex-direction:column; justify-content:space-between; gap:48px; min-height:420px; }
+.login-art .brand { display:flex; align-items:center; gap:12px; font-weight:700; }
+.login-art .brand small { display:block; font-weight:400; color:#c8ddc9; }
+.login-art .brand-mark { border:1px solid #bad5bb; border-radius:12px; padding:12px; }
+.login-copy h2 { font-size:2rem; line-height:1.16; }
+.login-copy p,.login-foot { color:#c8ddc9; }
+.login-side { padding:40px; display:flex; align-items:center; }
+.login-form { width:100%; }
+.login-form h1 { margin:0; }
+.mc-producto { display:flex; align-items:center; gap:12px; min-width:190px; }
+.mc-foto { width:60px; height:60px; flex:0 0 60px; border-radius:9px; background:#edf3ec; display:grid; place-items:center; overflow:hidden; color:#64748b; font-size:.68rem; }
+.mc-foto img { width:100%; height:100%; object-fit:cover; }
+.mc-foto-preview { display:block; max-width:150px; max-height:110px; object-fit:cover; border-radius:8px; margin-top:10px; }
+.mc-ventas-grid { display:grid; grid-template-columns:1fr 1.2fr; gap:18px; align-items:start; }
+.mc-selector-productos { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:9px; margin:15px 0; max-height:340px; overflow:auto; }
+.mc-producto-btn { text-align:left; padding:12px; border:1px solid #dae5da; border-radius:9px; background:#fff; cursor:pointer; color:inherit; display:grid; gap:5px; }
+.mc-producto-btn span,.mc-producto-btn small { font-size:.8rem; }
+.mc-producto-btn small { color:#64748b; }
+.mc-producto-btn.mc-seleccionado { border-color:#28633f; background:#eef6ec; }
+.mc-total { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:1.12rem; }
+.mc-total strong { font-size:1.5rem; color:#28633f; }
+@media(max-width:850px){.mc-ventas-grid,.login-layout{grid-template-columns:1fr}.login-art{min-height:auto;gap:12px;padding:24px}.login-side{padding:24px}.login-copy h2{font-size:1.4rem}}

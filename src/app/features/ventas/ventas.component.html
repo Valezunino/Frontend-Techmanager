@@ -1,0 +1,28 @@
+<section class="page-heading"><div><p class="kicker">MERCADO CENTRAL / VENTAS</p><h1>Nueva venta</h1><p class="muted">Seleccioná mercadería y registrá la operación.</p></div><a class="btn btn-outline" routerLink="/productos">Ver inventario</a></section>
+@if(error()){<div class="error" role="alert">{{error()}}</div>}
+@if(ultima();as v){<div class="success-note" role="status">Venta #{{v.id}} registrada · Total confirmado: {{importe(v.total)}} · {{v.medioPago}}</div>}
+<div class="mc-ventas-grid">
+<section class="panel"><div class="panel-head"><h2>Mercadería disponible</h2></div><div class="panel-body">
+<input class="search-input" aria-label="Buscar mercadería" placeholder="Buscar por nombre…" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)" />
+@if(cargando()){<p class="muted">Cargando…</p>}
+@else{<div class="mc-selector-productos">@for(p of filtrados();track p.id){<button type="button" class="mc-producto-btn" [class.mc-seleccionado]="productoId === p.id" (click)="elegir(p)" [disabled]="guardando()"><strong>{{p.nombre}}</strong><span>{{importe(p.precioVenta)}} / {{unidadTexto(p.unidadVenta)}}</span><small>Stock: {{p.stock}} {{unidadTexto(p.unidadVenta)}}</small></button>}@empty{<p class="muted">No hay mercadería disponible.</p>}</div>}
+@if(seleccionado();as p){<form (ngSubmit)="agregar()" #f="ngForm"><div class="form-field"><label class="form-label" for="cantidad">Cantidad de {{p.nombre}} ({{unidadTexto(p.unidadVenta)}})</label><input id="cantidad" type="number" class="field" name="cantidad" [(ngModel)]="cantidad" required [min]="p.unidadVenta === 'KG' ? 0.001 : 1" [step]="p.unidadVenta === 'KG' ? 0.001 : 1" [disabled]="guardando()" /></div><button class="btn btn-primary" type="submit" [disabled]="guardando() || f.invalid">Agregar a la venta</button></form>}
+</div></section>
+<section class="panel"><div class="panel-head"><h2>Detalle de la venta</h2><span class="badge">{{lineas().length}} productos</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Producto</th><th>Cantidad</th><th>Subtotal</th><th></th></tr></thead><tbody>
+@for(l of lineas();track l.producto.id){<tr><td>{{l.producto.nombre}}</td><td>{{l.cantidad}} {{unidadTexto(l.producto.unidadVenta)}}</td><td>{{importe(subtotal(l))}}</td><td><button class="btn btn-danger btn-small" (click)="quitar(l.producto.id)" [disabled]="guardando()">Quitar</button></td></tr>}
+@empty{<tr><td colspan="4" class="empty-state">Agregá productos.</td></tr>}
+</tbody></table></div><div class="panel-body"><div class="mc-total"><span>Total estimado</span><strong>{{importe(total())}}</strong></div><p class="small-note">El backend confirma el precio y el stock al registrar la venta.</p>
+<form (ngSubmit)="confirmar()" #pago="ngForm"><div class="form-field"><label class="form-label" for="caja">Número de caja abierta</label><input id="caja" class="field" type="number" name="cajaId" [(ngModel)]="cajaId" required min="1" step="1" [disabled]="guardando()" /><p class="small-note">Campo temporal hasta integrar la pantalla de caja.</p></div>
+<div class="form-field"><label class="form-label" for="medio">Medio de pago</label><select id="medio" class="field" name="medioPago" [(ngModel)]="medioPago" [disabled]="guardando()"><option value="EFECTIVO">Efectivo</option><option value="DEBITO">Débito</option><option value="CREDITO">Crédito</option><option value="TRANSFERENCIA">Transferencia</option><option value="QR">QR</option></select></div>
+<button type="submit" class="btn btn-primary" [disabled]="pago.invalid || guardando() || cargando() || !lineas().length">{{guardando() ? 'Registrando…' : 'Confirmar venta'}}</button></form></div></section></div>
+<section class="panel" style="margin-top:18px"><div class="panel-head"><h2>Últimas ventas</h2><button class="btn btn-outline btn-small" (click)="cargarVentas()" [disabled]="historialCargando()">Actualizar</button></div>
+@if(errorHistorial()){<div class="error" role="alert">{{errorHistorial()}}</div>}
+@if(historialCargando()){<div class="empty-state">Cargando ventas…</div>}
+@else{<div class="table-wrap"><table class="data-table"><thead><tr><th>Número</th><th>Fecha</th><th>Caja</th><th>Pago</th><th>Total</th><th></th></tr></thead><tbody>
+@for(v of ventas();track v.id){<tr><td>#{{v.id}}</td><td>{{v.fecha | date:'dd/MM/yyyy HH:mm':'-0300'}}</td><td>{{v.caja_id}}</td><td>{{v.medio_pago}}</td><td>{{importe(v.total)}}</td><td><button class="btn btn-outline btn-small" (click)="verDetalle(v.id)" [disabled]="detalleCargando()">Ver detalle</button></td></tr>}
+@empty{<tr><td colspan="6" class="empty-state">No hay ventas registradas.</td></tr>}
+</tbody></table></div>}
+</section>
+@if(errorDetalle()){<div class="error" role="alert">{{errorDetalle()}}</div>}
+@if(detalleCargando()){<p class="muted">Cargando detalle…</p>}
+@if(detalle();as d){<section class="panel" style="margin-top:18px"><div class="panel-head"><h2>Venta #{{d.id}}</h2><button class="btn btn-outline btn-small" (click)="detalle.set(null)">Cerrar detalle</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>@for(i of d.items;track i.id){<tr><td>{{i.nombre_producto}}</td><td>{{i.cantidad}} {{unidadTexto(i.unidad_venta)}}</td><td>{{importe(i.precio_unitario)}}</td><td>{{importe(i.subtotal)}}</td></tr>}</tbody></table></div><div class="panel-body mc-total"><span>Total</span><strong>{{importe(d.total)}}</strong></div></section>}

@@ -1,0 +1,16 @@
+<section class="page-heading"><div><p class="kicker">MERCADO CENTRAL / STOCK</p><h1>Movimientos de mercadería</h1><p class="muted">Registrá entradas, salidas y productos en mal estado.</p></div><a class="btn btn-outline" routerLink="/productos">Ver productos</a></section>
+@if(error()){<div class="error" role="alert">{{ error() }}</div>}
+@if(exito()){<div class="success-note" role="status">{{ exito() }}</div>}
+<section class="panel"><div class="panel-head"><h2>Nuevo movimiento</h2></div><form class="panel-body" (ngSubmit)="registrar()" #f="ngForm"><div class="form-grid">
+<div class="form-field"><label class="form-label" for="producto">Producto</label><select id="producto" class="field" name="productoId" [(ngModel)]="productoId" (ngModelChange)="historial()" [disabled]="cargando() || guardando()" required><option [ngValue]="0">Seleccionar producto</option>@for(p of productos();track p.id){<option [ngValue]="p.id">{{ p.nombre }} ({{ p.stock }} {{ unidadTexto(p.unidadVenta) }})</option>}</select></div>
+<div class="form-field"><label class="form-label" for="tipo">Tipo</label><select id="tipo" class="field" name="tipo" [(ngModel)]="tipo" [disabled]="guardando()"><option value="ENTRADA">Entrada / reposición</option><option value="SALIDA">Salida</option><option value="MERMA">Merma</option></select></div>
+<div class="form-field"><label class="form-label" for="cantidad">Cantidad ({{ seleccionado()?.unidadVenta === 'KG' ? 'kg' : 'unidades' }})</label><input id="cantidad" class="field" name="cantidad" type="number" [(ngModel)]="cantidad" [min]="seleccionado()?.unidadVenta === 'KG' ? 0.001 : 1" [step]="seleccionado()?.unidadVenta === 'KG' ? 0.001 : 1" [disabled]="guardando()" required /></div>
+<div class="form-field"><label class="form-label" for="motivo">Motivo</label><input id="motivo" class="field" name="motivo" [(ngModel)]="motivo" maxlength="250" [disabled]="guardando()" required placeholder="Ej. Reposición de proveedor" /></div>
+</div><div class="form-actions"><button type="submit" class="btn btn-primary" [disabled]="f.invalid || !seleccionado()?.activo || guardando() || cargando()">{{guardando() ? 'Registrando…' : 'Registrar movimiento'}}</button></div></form></section>
+<section class="panel" style="margin-top:18px"><div class="panel-head"><h2>Historial del producto</h2><button class="btn btn-outline btn-small" (click)="cargar()" [disabled]="guardando() || cargando()">Actualizar</button></div>
+@if(historialCargando()){<div class="empty-state">Cargando historial…</div>}
+@else{<div class="table-wrap"><table class="data-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Cantidad</th><th>Motivo</th><th>Venta</th></tr></thead><tbody>
+@for(m of movimientos();track m.id){<tr><td>{{ m.fecha | date:'dd/MM/yyyy HH:mm':'-0300' }}</td><td><span class="badge" [class.success]="m.tipo === 'ENTRADA'" [class.warning]="m.tipo === 'MERMA'">{{ m.tipo }}</span></td><td>{{ m.cantidad }}</td><td>{{ m.motivo || '—' }}</td><td>{{ m.venta_id || '—' }}</td></tr>}
+@empty{<tr><td colspan="5" class="empty-state">No hay movimientos registrados.</td></tr>}
+</tbody></table></div>}
+</section>

@@ -1,19 +1,23 @@
-<div class="page-heading"><div><p class="kicker">INVENTARIO / PRODUCTOS</p><h1>{{ id() === null ? 'Nuevo producto' : 'Editar producto' }}</h1><p class="muted">Completá los datos para guardar los cambios en la base de datos.</p></div><a class="btn btn-outline" routerLink="/productos">← Volver</a></div>
-@if (error()) { <div class="error" role="alert">{{ error() }}</div> }
-@if (cargando()) { <div class="panel empty-state">Cargando formulario…</div> }
-@else {
-  <section class="panel form-card"><div class="panel-head"><h2>Información del producto</h2><span class="muted">* Campos obligatorios</span></div>
-  <form class="panel-body" (ngSubmit)="guardar()" #f="ngForm"><div class="form-grid">
-    <div class="form-field full"><label class="form-label">Nombre del producto *</label><input class="field" name="nombre" [(ngModel)]="nombre" required maxlength="150" placeholder="Ej. Notebook Lenovo IdeaPad" /></div>
-    <div class="form-field full"><label class="form-label">Descripción</label><textarea class="field" name="descripcion" [(ngModel)]="descripcion" maxlength="500" placeholder="Características o información adicional"></textarea></div>
-    <div class="form-field"><label class="form-label">Precio de compra *</label><input class="field" name="precioCompra" type="number" [(ngModel)]="precioCompra" required min="0" step="0.01" /></div>
-    <div class="form-field"><label class="form-label">Precio de venta *</label><input class="field" name="precioVenta" type="number" [(ngModel)]="precioVenta" required min="0" step="0.01" /></div>
-    <div class="form-field"><label class="form-label">Stock *</label><input class="field" name="stock" type="number" [(ngModel)]="stock" required min="0" step="1" /></div>
-    <div class="form-field"><label class="form-label">Categoría *</label><select class="field" name="categoriaId" [(ngModel)]="categoriaId" required><option [ngValue]="0">Elegir categoría</option>@for(c of categorias();track c.id){<option [ngValue]="c.id">{{ c.nombre }}</option>}</select></div>
-    <div class="form-field"><label class="form-label">Marca *</label><select class="field" name="marcaId" [(ngModel)]="marcaId" required><option [ngValue]="0">Elegir marca</option>@for(m of marcas();track m.id){<option [ngValue]="m.id">{{ m.nombre }}</option>}</select></div>
-    <div class="form-field"><label class="checkbox-row" style="margin-top:29px"><input type="checkbox" name="activo" [(ngModel)]="activo" /> Producto activo en el inventario</label></div>
-  </div>
-  @if (categorias().length === 0 || marcas().length === 0) { <div class="login-box">Antes de guardar necesitás cargar al menos una categoría y una marca desde el menú.</div> }
-  <div class="form-actions"><a routerLink="/productos" class="btn btn-outline">Cancelar</a><button type="submit" class="btn btn-primary" [disabled]="f.invalid || guardando() || !categoriaId || !marcaId">{{ guardando() ? 'Guardando…' : (id() === null ? 'Crear producto' : 'Guardar cambios') }}</button></div>
-  </form></section>
-}
+<section class="page-heading"><div><p class="kicker">MERCADO CENTRAL / INVENTARIO</p><h1>{{ id() === null ? 'Nuevo producto' : 'Editar producto' }}</h1><p class="muted">Completá los datos de la mercadería.</p></div><a class="btn btn-outline" routerLink="/productos">← Volver</a></section>
+@if(error()){<div class="error" role="alert">{{ error() }}</div>}
+@if(cargando()){<div class="panel empty-state">Cargando formulario…</div>}
+@else if(listo()){
+<section class="panel"><div class="panel-head"><h2>Información del producto</h2><span class="muted">* Obligatorio</span></div>
+<form class="panel-body" (ngSubmit)="guardar()" #f="ngForm"><div class="form-grid">
+  <div class="form-field"><label class="form-label" for="nombre">Nombre *</label><input id="nombre" class="field" name="nombre" [(ngModel)]="nombre" required maxlength="150" placeholder="Ej. Tomate" /></div>
+  <div class="form-field"><label class="form-label" for="descripcion">Descripción</label><textarea id="descripcion" class="field" name="descripcion" [(ngModel)]="descripcion" maxlength="500"></textarea></div>
+  <div class="form-field"><label class="form-label" for="unidad">Unidad de venta *</label><select id="unidad" class="field" name="unidadVenta" [(ngModel)]="unidadVenta" [disabled]="id() !== null && stock !== 0"><option value="UNIDAD">Unidad</option><option value="KG">Kilogramo</option></select></div>
+  <div class="form-field"><label class="form-label" for="imagen">URL de la fotografía</label><input id="imagen" class="field" name="imagenUrl" type="url" [(ngModel)]="imagenUrl" (ngModelChange)="fotoError = false" maxlength="2048" placeholder="https://…" />
+  @if(imagenVisible()){<img [src]="imagenUrl" alt="Vista previa del producto" class="mc-foto-preview" (error)="fotoError = true" referrerpolicy="no-referrer" />}
+  @if(fotoError){<p class="small-note">No se pudo cargar la imagen.</p>}</div>
+  <div class="form-field"><label class="form-label" for="compra">Precio de compra por {{ unidadVenta === 'KG' ? 'kg' : 'unidad' }} *</label><input id="compra" class="field" name="precioCompra" type="number" [(ngModel)]="precioCompra" min="0" step="0.01" required /></div>
+  <div class="form-field"><label class="form-label" for="venta">Precio de venta por {{ unidadVenta === 'KG' ? 'kg' : 'unidad' }} *</label><input id="venta" class="field" name="precioVenta" type="number" [(ngModel)]="precioVenta" min="0" step="0.01" required /></div>
+  <div class="form-field"><label class="form-label" for="stock">Stock {{ id() === null ? 'inicial' : 'actual' }} *</label><input id="stock" class="field" name="stock" type="number" [(ngModel)]="stock" min="0" [step]="unidadVenta === 'KG' ? 0.001 : 1" [readonly]="id() !== null" required />@if(id() !== null){<p class="small-note">Para cambiarlo, registrá un movimiento en Stock.</p>}</div>
+  <div class="form-field"><label class="form-label" for="minimo">Stock mínimo *</label><input id="minimo" class="field" name="stockMinimo" type="number" [(ngModel)]="stockMinimo" min="0" [step]="unidadVenta === 'KG' ? 0.001 : 1" required /></div>
+  <div class="form-field"><label class="form-label" for="categoria">Categoría *</label><select id="categoria" class="field" name="categoriaId" [(ngModel)]="categoriaId" required><option [ngValue]="0">Elegir categoría</option>@for(c of categorias();track c.id){<option [ngValue]="c.id">{{ c.nombre }}</option>}</select></div>
+  <div class="form-field"><label class="form-label" for="marca">Marca *</label><select id="marca" class="field" name="marcaId" [(ngModel)]="marcaId" required><option [ngValue]="0">Elegir marca</option>@for(m of marcas();track m.id){<option [ngValue]="m.id">{{ m.nombre }}</option>}</select><p class="small-note">Para mercadería sin marca, creá una marca llamada Sin marca.</p></div>
+  <label class="checkbox-row"><input type="checkbox" name="activo" [(ngModel)]="activo" /> Producto activo</label>
+</div>
+@if(!categorias().length || !marcas().length){<div class="login-box">Creá primero una categoría y una marca.</div>}
+<div class="form-actions"><a routerLink="/productos" class="btn btn-outline">Cancelar</a><button class="btn btn-primary" type="submit" [disabled]="f.invalid || guardando() || !categoriaId || !marcaId">{{ guardando() ? 'Guardando…' : 'Guardar producto' }}</button></div>
+</form></section>}
