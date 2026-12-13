@@ -17,10 +17,15 @@ export class ProductosComponent implements OnInit {
   readonly fotosFallidas = signal<number[]>([]);
   readonly importe = importe;
   readonly unidadTexto = unidadTexto;
+  readonly categoriaFiltro=signal(0); readonly marcaFiltro=signal(0);
+  readonly categorias=computed(()=>Array.from(new Map(this.productos().map(p=>[p.categoria.id,p.categoria])).values()));
+  readonly marcas=computed(()=>Array.from(new Map(this.productos().map(p=>[p.marca.id,p.marca])).values()));
+  readonly bajo=computed(()=>this.productos().filter(p=>p.activo && p.stock<=p.stockMinimo).length);
+  readonly valor=computed(()=>this.productos().reduce((s,p)=>s+p.stock*p.precioCompra,0));
   readonly filtrados = computed(() => this.productos().filter(p => {
     const q = this.busqueda().trim().toLocaleLowerCase();
     const texto = `${p.nombre} ${p.marca?.nombre ?? ''} ${p.categoria?.nombre ?? ''}`.toLocaleLowerCase();
-    return (!q || texto.includes(q)) && (this.filtro() === 'todos' || (this.filtro() === 'sin-stock' && p.stock === 0) || (this.filtro() === 'bajo' && p.stock > 0 && p.stock <= p.stockMinimo) || (this.filtro() === 'activos' && p.activo));
+    return (!this.categoriaFiltro() || p.categoria.id===this.categoriaFiltro()) && (!this.marcaFiltro() || p.marca.id===this.marcaFiltro()) && (!q || texto.includes(q)) && (this.filtro() === 'todos' || (this.filtro() === 'sin-stock' && p.stock === 0) || (this.filtro() === 'bajo' && p.stock > 0 && p.stock <= p.stockMinimo) || (this.filtro() === 'activos' && p.activo));
   }));
   ngOnInit() { this.cargar(); }
   cargar() {
