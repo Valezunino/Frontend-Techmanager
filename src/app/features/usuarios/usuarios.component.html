@@ -1,4 +1,4 @@
-<section class="page-heading"><div><p class="kicker">ADMINISTRACIÓN</p><h1>Usuarios</h1><p class="muted">Administrá los accesos y los roles de tu equipo.</p></div><button class="btn btn-primary" (click)="nuevo()">＋ Nuevo usuario</button></section>
+<section class="page-heading"><div><p class="kicker">ADMINISTRACIÓN</p><h1>Usuarios</h1><p class="muted">Administrá los accesos y los roles de tu equipo.</p></div><button class="btn btn-primary" (click)="nuevo()">＋ Agregar usuario</button></section>
 @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
 @if (exito()) { <p class="success-note">{{ exito() }}</p> }
 @if (formulario()) {
@@ -12,9 +12,20 @@
     </div><div class="form-actions"><button type="button" class="btn btn-outline" (click)="formulario.set(false)">Cancelar</button><button type="submit" class="btn btn-primary" [disabled]="f.invalid || guardando() || !rolId">{{ guardando() ? 'Guardando…' : 'Guardar usuario' }}</button></div></form>
   </section>
 }
-<section class="panel"><div class="panel-head"><h2>Listado de usuarios</h2><span class="muted">{{ usuarios().length }} registrados</span></div>
+<div class="stats-grid mc-usuarios-stats">
+  <article class="stat-card"><span class="stat-label">Total de usuarios</span><div class="stat-value">{{usuarios().length}}</div></article>
+  <article class="stat-card"><span class="stat-label">Usuarios activos</span><div class="stat-value">{{activos()}}</div></article>
+  <article class="stat-card"><span class="stat-label">Usuarios inactivos</span><div class="stat-value">{{usuarios().length - activos()}}</div></article>
+  <article class="stat-card"><span class="stat-label">Roles disponibles</span><div class="stat-value">{{roles().length}}</div></article>
+</div>
+<section class="panel mc-usuarios-filtros toolbar" aria-label="Filtrar usuarios">
+  <input class="field search" aria-label="Buscar usuario" placeholder="Buscar por nombre o correo..." [(ngModel)]="busqueda">
+  <select class="field select" aria-label="Rol" [(ngModel)]="filtroRol"><option [ngValue]="0">Todos los roles</option>@for(r of roles();track r.id){<option [ngValue]="r.id">{{r.nombre}}</option>}</select>
+  <select class="field select" aria-label="Estado" [(ngModel)]="filtroEstado"><option value="todos">Todos los estados</option><option value="activo">Activos</option><option value="inactivo">Inactivos</option></select>
+</section>
+<section class="panel"><div class="panel-head"><h2>Listado de usuarios</h2><span class="muted">{{ filtrados().length }} de {{ usuarios().length }} registrados</span></div>
 @if (cargando()) { <div class="empty-state">Cargando usuarios…</div> }
 @else { <div class="table-wrap"><table class="data-table"><thead><tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
-<tbody>@for (u of usuarios(); track u.id) { <tr><td><div class="cell-main">{{ u.nombre }}</div><div class="cell-sub">{{ u.email }}</div></td><td>{{ u.rol?.nombre }}</td><td><span class="badge" [class.success]="u.activo" [class.muted-badge]="!u.activo">{{ u.activo ? 'Habilitado' : 'Inactivo' }}</span></td><td><div class="actions-cell"><button class="btn btn-outline btn-small" (click)="editar(u)">Editar</button><button class="btn btn-danger btn-small" (click)="eliminar(u)">Eliminar</button></div></td></tr> }
-@empty { <tr><td colspan="4"><div class="empty-state">Todavía no hay usuarios.</div></td></tr> }</tbody></table></div> }
+<tbody>@for (u of filtrados(); track u.id) { <tr><td><div class="mc-persona"><span class="mc-avatar">{{iniciales(u.nombre)}}</span><div><div class="cell-main">{{ u.nombre }}</div><div class="cell-sub">{{ u.email }}</div></div></div></td><td><span class="badge" [class.success]="u.rol?.nombre === 'ADMIN'">{{ u.rol?.nombre }}</span></td><td><span class="badge" [class.success]="u.activo" [class.muted-badge]="!u.activo">{{ u.activo ? 'Habilitado' : 'Inactivo' }}</span></td><td><div class="actions-cell"><button class="btn btn-outline btn-small" (click)="editar(u)">Editar</button><button class="btn btn-danger btn-small" (click)="eliminar(u)">Eliminar</button></div></td></tr> }
+@empty { <tr><td colspan="4"><div class="empty-state">No hay usuarios que coincidan con los filtros.</div></td></tr> }</tbody></table></div> }
 </section>

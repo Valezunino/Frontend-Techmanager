@@ -1,2 +1,10 @@
 .mc-caja-valor { font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 750; margin-top: 8px; overflow-wrap: anywhere; }
 .mc-caja-seccion { margin-top: 18px; }
+
+:host {display:block;--verde:#166534;--borde:#dce7df}
+.mc-caja-activa {display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:24px;margin-bottom:18px;background:linear-gradient(120deg,#edf9ef,#fff);border:1px solid #b9dfc1;border-radius:16px;color:#164b30}
+.mc-caja-activa h2 {font-size:2rem;margin:10px 0 4px}.mc-caja-activa p{margin:0;color:#456753}.mc-caja-saldo{display:grid;gap:7px}.mc-caja-saldo strong{font-size:clamp(1.5rem,3vw,2.3rem);overflow-wrap:anywhere}
+.stat-card {border-color:var(--borde);border-radius:16px;box-shadow:0 4px 16px #143b2909}.mc-caja-valor{color:var(--verde)}
+.mc-caja-mov-resumen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}.mc-caja-mov-resumen div{display:grid;gap:8px;background:#edf8f0;color:#166534;padding:12px;border-radius:12px;overflow-wrap:anywhere}.mc-caja-mov-resumen div+div{background:#fff1f2;color:#9f1239}.mc-caja-mov-resumen span{font-size:.8rem}
+.panel{border-radius:16px;border-color:var(--borde)}.panel-head h2{color:#173c2b}.btn-primary{background:#166534}.panel-body form .btn-primary,form.panel-body .btn-primary{width:100%}.data-table tbody tr:hover{background:#f6faf7}
+@media(max-width:520px){.mc-caja-mov-resumen{grid-template-columns:1fr}}
