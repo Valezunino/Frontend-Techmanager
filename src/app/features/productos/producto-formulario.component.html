@@ -7,9 +7,16 @@
   <div class="form-field"><label class="form-label" for="nombre">Nombre *</label><input id="nombre" class="field" name="nombre" [(ngModel)]="nombre" required maxlength="150" placeholder="Ej. Tomate" /></div>
   <div class="form-field"><label class="form-label" for="descripcion">Descripción</label><textarea id="descripcion" class="field" name="descripcion" [(ngModel)]="descripcion" maxlength="500"></textarea></div>
   <div class="form-field"><label class="form-label" for="unidad">Unidad de venta *</label><select id="unidad" class="field" name="unidadVenta" [(ngModel)]="unidadVenta" [disabled]="id() !== null && stock !== 0"><option value="UNIDAD">Unidad</option><option value="KG">Kilogramo</option></select></div>
-  <div class="form-field"><label class="form-label" for="imagen">URL de la fotografía</label><input id="imagen" class="field" name="imagenUrl" type="url" [(ngModel)]="imagenUrl" (ngModelChange)="fotoError = false" maxlength="2048" placeholder="https://…" />
-  @if(imagenVisible()){<img [src]="imagenUrl" alt="Vista previa del producto" class="mc-foto-preview" (error)="fotoError = true" referrerpolicy="no-referrer" />}
-  @if(fotoError){<p class="small-note">No se pudo cargar la imagen.</p>}</div>
+  <div class="form-field">
+    <label class="form-label" for="imagen">Fotografía del producto</label>
+    <input id="imagen" class="field" type="file" accept="image/jpeg,image/png,image/webp" (change)="seleccionarFoto($event)" [disabled]="procesandoFoto() || guardando()" />
+    <p class="small-note">Seleccioná una foto JPG, PNG o WebP de hasta 10 MB. Se reduce automáticamente para guardar.</p>
+    @if(procesandoFoto()){<p class="small-note" role="status">Preparando fotografía…</p>}
+    @if(imagenVisible()){<img [src]="imagenUrl" alt="Vista previa del producto" class="mc-foto-preview" (error)="fotoError = true" referrerpolicy="no-referrer" />}
+    @if(imagenUrl){<button type="button" class="btn btn-outline btn-small" (click)="quitarFoto()" [disabled]="procesandoFoto() || guardando()">Quitar foto</button>}
+    @if(fotoError){<p class="small-note">No se pudo mostrar la imagen.</p>}
+    @if(mensajeFoto()){<p class="error" role="alert">{{ mensajeFoto() }}</p>}
+  </div>
   <div class="form-field"><label class="form-label" for="compra">Precio de compra por {{ unidadVenta === 'KG' ? 'kg' : 'unidad' }} *</label><input id="compra" class="field" name="precioCompra" type="number" [(ngModel)]="precioCompra" min="0" step="0.01" required /></div>
   <div class="form-field"><label class="form-label" for="venta">Precio de venta por {{ unidadVenta === 'KG' ? 'kg' : 'unidad' }} *</label><input id="venta" class="field" name="precioVenta" type="number" [(ngModel)]="precioVenta" min="0" step="0.01" required /></div>
   <div class="form-field"><label class="form-label" for="stock">Stock {{ id() === null ? 'inicial' : 'actual' }} *</label><input id="stock" class="field" name="stock" type="number" [(ngModel)]="stock" min="0" [step]="unidadVenta === 'KG' ? 0.001 : 1" [readonly]="id() !== null" required />@if(id() !== null){<p class="small-note">Para cambiarlo, registrá un movimiento en Stock.</p>}</div>
@@ -19,5 +26,5 @@
   <label class="checkbox-row"><input type="checkbox" name="activo" [(ngModel)]="activo" /> Producto activo</label>
 </div>
 @if(!categorias().length || !marcas().length){<div class="login-box">Creá primero una categoría y una marca.</div>}
-<div class="form-actions"><a routerLink="/productos" class="btn btn-outline">Cancelar</a><button class="btn btn-primary" type="submit" [disabled]="f.invalid || guardando() || !categoriaId || !marcaId">{{ guardando() ? 'Guardando…' : 'Guardar producto' }}</button></div>
+<div class="form-actions"><a routerLink="/productos" class="btn btn-outline">Cancelar</a><button class="btn btn-primary" type="submit" [disabled]="f.invalid || guardando() || procesandoFoto() || !categoriaId || !marcaId">{{ guardando() ? 'Guardando…' : 'Guardar producto' }}</button></div>
 </form></section>}

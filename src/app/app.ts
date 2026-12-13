@@ -11,5 +11,5 @@ import { AuthService } from './core/auth/auth.service';
 })
 export class App {
   readonly authService = inject(AuthService);
-  readonly tituloProyecto = 'Gestión de Inventario - 3° Año Software';
+  readonly tituloProyecto = 'Mercado Central de Rojas - Gestión comercial';
 }

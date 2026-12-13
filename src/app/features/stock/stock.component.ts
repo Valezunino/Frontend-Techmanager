@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -16,6 +16,8 @@ export class StockComponent implements OnInit {
   readonly movimientos = signal<MovimientoStock[]>([]);
   readonly error = signal(''); readonly exito = signal('');
   readonly cargando = signal(false); readonly guardando = signal(false); readonly historialCargando = signal(false);
+  readonly agotados=computed(()=>this.productos().filter(p=>p.activo && p.stock===0).length);
+  readonly bajos=computed(()=>this.productos().filter(p=>p.activo && p.stock>0 && p.stock<=p.stockMinimo).length);
   readonly unidadTexto = unidadTexto;
   productoId = 0; tipo: TipoMovimiento = 'ENTRADA'; cantidad = 1; motivo = '';
   ngOnInit() { this.productoId = Number(this.route.snapshot.queryParamMap.get('productoId')) || 0; this.cargar(); }

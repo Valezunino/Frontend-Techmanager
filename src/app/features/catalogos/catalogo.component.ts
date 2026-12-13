@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CategoriaService, MarcaService } from '../../core/inventario/inventario.service';
@@ -12,6 +12,8 @@ export class CatalogoComponent implements OnInit {
   private readonly marcaApi = inject(MarcaService);
   readonly tipo = signal<'categorias' | 'marcas'>('categorias');
   readonly items = signal<CatalogoItem[]>([]);
+  readonly busqueda=signal('');
+  readonly filtrados=computed(()=>this.items().filter(i=>i.nombre.toLocaleLowerCase().includes(this.busqueda().trim().toLocaleLowerCase())));
   readonly cargando = signal(false); readonly guardando = signal(false);
   readonly error = signal(''); readonly exito = signal('');
   readonly editando = signal<number | null>(null);
@@ -21,7 +23,7 @@ export class CatalogoComponent implements OnInit {
   ngOnInit() {
     this.route.data.subscribe(d => {
       this.tipo.set(d['tipo'] === 'marcas' ? 'marcas' : 'categorias');
-      this.nombre = ''; this.editando.set(null); this.error.set(''); this.exito.set(''); this.cargar();
+      this.nombre = ''; this.busqueda.set(''); this.editando.set(null); this.error.set(''); this.exito.set(''); this.cargar();
     });
   }
   cargar() {
