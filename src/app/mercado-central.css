@@ -27,3 +27,13 @@
 .mc-total { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:1.12rem; }
 .mc-total strong { font-size:1.5rem; color:#28633f; }
 @media(max-width:850px){.mc-ventas-grid,.login-layout{grid-template-columns:1fr}.login-art{min-height:auto;gap:12px;padding:24px}.login-side{padding:24px}.login-copy h2{font-size:1.4rem}}
+
+/* Estilo compartido: superficies claras y jerarquía de acciones. */
+.panel,.stat-card{border-radius:15px;box-shadow:0 4px 15px #143b2910;background:#fff}
+.page-heading h1{font-size:clamp(1.7rem,3vw,2.25rem);letter-spacing:-.035em;color:#123c29}
+.btn{border-radius:9px}.btn-primary{background:#14753c}.btn-primary:hover:not(:disabled){background:#0b572a}
+.data-table th{background:#edf3ef;color:#314d3d}.data-table tbody tr:hover{background:#f6faf6}
+.mc-foto{border-radius:10px;background:#eaf2e9}.stat-value{color:#123d29}
+.tm-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 20px}
+.tm-quick a{display:flex;align-items:center;justify-content:space-between;text-decoration:none;padding:16px 14px;min-height:56px;white-space:normal}
+.tm-metrics{margin:0 0 18px}
