@@ -6,7 +6,7 @@ import { Rol, Usuario } from '../../core/usuarios/usuario.model';
 import { mensajeApi } from '../../core/api/error';
 import { AuthService } from '../../core/auth/auth.service';
 
-@Component({ selector: 'app-usuarios', standalone: true, imports: [FormsModule], templateUrl: './usuarios.component.html' })
+@Component({ selector: 'app-usuarios', standalone: true, imports: [FormsModule], templateUrl: './usuarios.component.html', styleUrl: './usuarios.component.css' })
 export class UsuariosComponent implements OnInit {
   private readonly api = inject(UsuarioService);
   readonly auth = inject(AuthService);
@@ -19,6 +19,16 @@ export class UsuariosComponent implements OnInit {
   readonly formulario = signal(false);
   readonly editando = signal<number | null>(null);
   nombre = ''; email = ''; password = ''; rolId = 0; activo = true;
+
+  busqueda = '';
+  filtroRol = 0;
+  filtroEstado = 'todos';
+  activos() { return this.usuarios().filter(u => u.activo).length; }
+  filtrados() {
+    const q = this.busqueda.trim().toLowerCase();
+    return this.usuarios().filter(u => (!q || (u.nombre + ' ' + u.email).toLowerCase().includes(q)) && (!this.filtroRol || u.rol?.id === this.filtroRol) && (this.filtroEstado === 'todos' || u.activo === (this.filtroEstado === 'activo')));
+  }
+  iniciales(nombre: string) { return nombre.trim().split(/\s+/).slice(0,2).map(p => p.charAt(0).toUpperCase()).join(''); }
 
   ngOnInit() { this.cargar(); }
   cargar() {
