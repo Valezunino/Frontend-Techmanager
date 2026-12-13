@@ -24,23 +24,58 @@ export class ProductoFormularioComponent implements OnInit {
   stockMinimo = 0; unidadVenta: UnidadVenta = 'UNIDAD'; imagenUrl = '';
   categoriaId = 0; marcaId = 0; activo = true;
   fotoError = false;
-  readonly procesandoFoto=signal(false); readonly mensajeFoto=signal('');
-  async seleccionarFoto(event:Event) {
-    const input=event.target as HTMLInputElement; const archivo=input.files?.[0]; input.value='';
-    if(!archivo || this.guardando() || this.procesandoFoto())return;
+  readonly procesandoFoto = signal(false);
+  readonly mensajeFoto = signal('');
+
+  async seleccionarFoto(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    input.value = '';
+    if (!archivo || this.procesandoFoto() || this.guardando()) return;
     this.mensajeFoto.set('');
-    if(!['image/jpeg','image/png','image/webp'].includes(archivo.type)||archivo.size>10*1024*1024){this.mensajeFoto.set('Elegí JPG, PNG o WebP de hasta 10 MB.');return;}
-    this.procesandoFoto.set(true); const url=URL.createObjectURL(archivo);
-    try{const img=new Image();img.src=url;await img.decode();
-      if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>60000000)throw new Error();
-      const escala=Math.min(1,800/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');
-      c.width=Math.max(1,Math.round(img.naturalWidth*escala));c.height=Math.max(1,Math.round(img.naturalHeight*escala));
-      const ctx=c.getContext('2d');if(!ctx)throw new Error();ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
-      let foto=c.toDataURL('image/jpeg',0.8);for(const q of [0.65,0.5,0.35,0.2]){if(urlImagenValida(foto))break;foto=c.toDataURL('image/jpeg',q);}
-      if(!foto.startsWith('data:image/jpeg;base64,')||!urlImagenValida(foto))throw new Error();this.imagenUrl=foto;this.fotoError=false;
-    }catch{this.mensajeFoto.set('No se pudo preparar la fotografía. Probá con otra.');}finally{URL.revokeObjectURL(url);this.procesandoFoto.set(false);}
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type) || archivo.size > 10 * 1024 * 1024) {
+      this.mensajeFoto.set('Elegí una foto JPG, PNG o WebP de hasta 10 MB.');
+      return;
+    }
+    this.procesandoFoto.set(true);
+    const url = URL.createObjectURL(archivo);
+    try {
+      const imagen = new Image();
+      imagen.src = url;
+      await imagen.decode();
+      if (!imagen.naturalWidth || !imagen.naturalHeight || imagen.naturalWidth * imagen.naturalHeight > 60000000) {
+        throw new Error('La foto es demasiado grande.');
+      }
+      const escala = Math.min(1, 800 / Math.max(imagen.naturalWidth, imagen.naturalHeight));
+      const lienzo = document.createElement('canvas');
+      lienzo.width = Math.max(1, Math.round(imagen.naturalWidth * escala));
+      lienzo.height = Math.max(1, Math.round(imagen.naturalHeight * escala));
+      const contexto = lienzo.getContext('2d');
+      if (!contexto) throw new Error('No se pudo preparar la foto.');
+      contexto.fillStyle = '#ffffff';
+      contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+      contexto.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+      let foto = lienzo.toDataURL('image/jpeg', 0.8);
+      for (const calidad of [0.65, 0.5, 0.35, 0.2]) {
+        if (urlImagenValida(foto)) break;
+        foto = lienzo.toDataURL('image/jpeg', calidad);
+      }
+      if (!foto.startsWith('data:image/jpeg;base64,') || !urlImagenValida(foto)) throw new Error('No se pudo reducir el tamaño de la foto.');
+      this.imagenUrl = foto;
+      this.fotoError = false;
+    } catch (e) {
+      this.mensajeFoto.set('No se pudo cargar la foto. Probá con otra imagen.');
+    } finally {
+      URL.revokeObjectURL(url);
+      this.procesandoFoto.set(false);
+    }
   }
-  quitarFoto(){this.imagenUrl='';this.fotoError=false;this.mensajeFoto.set('');}
+
+  quitarFoto() {
+    this.imagenUrl = '';
+    this.fotoError = false;
+    this.mensajeFoto.set('');
+  }
 
   ngOnInit() {
     const valor = Number(this.route.snapshot.paramMap.get('id'));
@@ -73,7 +108,7 @@ export class ProductoFormularioComponent implements OnInit {
         ![this.precioCompra, this.precioVenta].every(p => Number.isFinite(p) && p >= 0 && p <= 99999999.99 && Math.abs(p * 100 - Math.round(p * 100)) < 0.0001)) {
       this.error.set('Revisá los precios y las cantidades. Los kilos admiten hasta tres decimales.'); return;
     }
-    if (!urlImagenValida(this.imagenUrl)) { this.error.set('Seleccioná una fotografía válida o quitá la foto.'); return; }
+    if (!urlImagenValida(this.imagenUrl)) { this.error.set('La fotografía no es válida. Seleccioná otra o quitá la foto.'); return; }
     const data: ProductoGuardar = { nombre: this.nombre.trim(), descripcion: this.descripcion.trim(), precioCompra: this.precioCompra,
       precioVenta: this.precioVenta, stock: this.stock, stockMinimo: this.stockMinimo, unidadVenta: this.unidadVenta,
       imagenUrl: this.imagenUrl.trim() || null, categoria: { id: this.categoriaId }, marca: { id: this.marcaId }, activo: this.activo };

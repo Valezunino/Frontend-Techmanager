@@ -38,7 +38,10 @@ export function importe(valor: number): string {
 }
 export function urlImagenValida(valor: string): boolean {
   if (!valor.trim()) return true;
-  if (valor.startsWith('data:image/jpeg;base64,')) { const b=valor.slice(23); return b.length>0 && b.length<=400000 && b.length%4===0 && /^[A-Za-z0-9+/]+={0,2}$/.test(b); }
+  if (valor.startsWith('data:image/jpeg;base64,')) {
+    const base64 = valor.slice(23);
+    return base64.length > 0 && base64.length <= 400000 && base64.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(base64);
+  }
   try { const url = new URL(valor.trim()); return valor.trim().length <= 2048 && ['http:', 'https:'].includes(url.protocol) && !!url.hostname; }
   catch { return false; }
 }
