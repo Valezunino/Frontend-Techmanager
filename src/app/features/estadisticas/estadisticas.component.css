@@ -1,10 +1,32 @@
-.mc-est-fecha { justify-content: flex-start; }
-.mc-est-fecha .field { width: auto; max-width: 100%; }
-.mc-est-valor { font-size: clamp(1rem, 2vw, 1.5rem); font-weight: 750; margin-top: 8px; overflow-wrap: anywhere; }
-.mc-est-barra { margin: 0 0 16px; }
-.mc-est-barra > div:first-child { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; font-size: .85rem; }
-.mc-est-fondo { background: #e2e8f0; height: 10px; border-radius: 10px; overflow: hidden; margin-top: 7px; }
-.mc-est-fondo > div { height: 100%; background: #28633f; border-radius: 10px; }
-.mc-est-tabla { margin-top: 18px; }
-
-:host{display:block}.stat-card{border:1px solid #dce7df;border-radius:16px;box-shadow:0 4px 16px #143b2909}.stat-card:first-child{background:#eef9ef}.mc-est-valor{color:#166534}.panel{border-radius:16px;border-color:#dce7df}.panel-head h2{color:#173c2b}.btn-primary{background:#166534}.mc-est-fondo{background:#e4eee6;height:12px}.mc-est-fondo>div{background:linear-gradient(90deg,#69b87d,#166534)}.mc-est-participacion{display:flex;align-items:center;gap:10px;min-width:120px}.mc-est-participacion .mc-est-fondo{flex:1;margin:0}.mc-est-participacion span{font-size:.8rem;white-space:nowrap}.mc-est-flujo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mc-est-flujo div{background:#edf8f0;color:#166534;display:grid;gap:8px;padding:16px;border-radius:12px;overflow-wrap:anywhere}.mc-est-flujo div+div{background:#fff1f2;color:#9f1239}.mc-est-flujo span{font-size:.8rem}.mc-est-flujo strong{font-size:1.25rem}@media(max-width:520px){.mc-est-flujo{grid-template-columns:1fr}}
+:host{display:block}
+.est-titulo h1{display:flex;align-items:center;gap:12px}.est-titulo h1 svg{width:32px;height:32px;color:#125a33}
+.est-filtros{padding:14px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.est-opciones{display:flex;flex-wrap:wrap;gap:3px}
+.est-opciones button{background:white;border:1px solid #cedbd2;border-radius:8px;color:#21372b;padding:10px 15px;font:inherit;font-weight:600;cursor:pointer}
+.est-opciones button.activo{color:white;background:#14683a;border-color:#14683a}.est-opciones button:disabled{opacity:.65;cursor:default}
+.est-rango{color:#4c6154;font-size:.84rem;border-left:1px solid #dce7df;padding-left:12px}
+.est-fechas{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.est-fechas .field{width:auto;max-width:100%}
+.est-consultar{margin-left:auto}.est-periodo{font-size:.83rem;margin:10px 0}
+.est-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.est-kpi{display:flex;gap:11px;padding:18px 14px;border:1px solid #dce7df;border-radius:15px;min-width:0;box-shadow:0 3px 12px #143b290a}
+.est-total{background:#edf8ed}.est-negativo{background:#fff3f3}
+.est-icon{width:29px;height:29px;flex:0 0 29px;color:#146b3a}.est-negativo .est-icon{color:#943a46}
+.est-kpi-contenido{min-width:0;display:grid;gap:7px}.est-kpi-contenido>span{font-weight:600;font-size:.86rem;color:#2b3b32}
+.est-kpi strong{font-size:clamp(1.05rem,1.7vw,1.65rem);letter-spacing:-.04em;color:#124c2e;overflow-wrap:anywhere}.est-negativo strong{color:#8d2337}
+.est-kpi small{font-size:.74rem}.est-cambio{color:#167344;font-weight:700}.est-cambio.baja{color:#a12739}.est-cambio span{color:#596a60;font-weight:400}
+.est-graficos,.est-tablas{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:15px;margin-bottom:15px}
+.est-tablas{grid-template-columns:repeat(2,minmax(0,1fr))}
+.est-panel{border-radius:15px;border-color:#dce7df;min-width:0;overflow:hidden;box-shadow:0 3px 12px #143b290a}
+.est-head{display:flex;align-items:center;gap:10px;padding:16px 17px 11px}.est-head svg{height:25px;width:25px;color:#17653c;flex-shrink:0}.est-head h2{margin:0;font-size:1.06rem;color:#183a2a}
+.est-chart{padding:0 12px 9px}.est-chart svg{display:block;width:100%;height:auto;min-height:200px}.est-chart text{font-family:inherit;font-size:10px;fill:#455b50}
+.est-pagos{display:grid;grid-template-columns:minmax(130px,1fr) minmax(155px,1.1fr);align-items:center;gap:15px;padding:16px}
+.est-dona{aspect-ratio:1;width:min(100%,210px);border-radius:50%;display:grid;place-items:center;margin:auto}
+.est-dona>div{background:#fff;border-radius:50%;width:67%;height:67%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;gap:4px}
+.est-dona strong{font-size:clamp(.75rem,1.2vw,1.05rem);overflow-wrap:anywhere}.est-dona span{color:#617068;font-size:.8rem}
+.est-leyenda{display:grid;gap:4px;min-width:0}.est-medio{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e8eee9;font-size:.83rem}.est-medio:last-child{border:0}.est-medio i{width:14px;height:14px;border-radius:4px;flex-shrink:0}.est-medio>div{flex:1;min-width:0}.est-medio small{display:block;color:#52655a;margin-top:3px;overflow-wrap:anywhere}.est-medio b{white-space:nowrap}
+.est-panel .data-table{width:100%}.est-panel .data-table td,.est-panel .data-table th{padding:12px 13px;font-size:.83rem}.est-panel .data-table th{background:#eaf0ec}.est-panel .data-table td:last-child{white-space:nowrap}
+.est-participacion{display:flex;align-items:center;gap:8px;min-width:105px}.est-barra{height:10px;background:#e1eae3;border-radius:8px;flex:1;overflow:hidden}.est-barra>div{height:100%;background:linear-gradient(90deg,#54ab6d,#126039);border-radius:8px}.est-participacion span{font-size:.78rem;white-space:nowrap}
+.est-nota{font-size:.78rem;padding:0 16px;margin:10px 0}.est-flujo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px}.est-flujo>div{padding:12px 15px;border-radius:10px;background:#edf8ef;color:#17653a;display:grid;gap:6px}.est-flujo>div+div{background:#fff0f1;color:#9f1239}.est-flujo span{font-size:.83rem}.est-flujo strong{font-size:1.15rem}
+@media(max-width:1250px){.est-kpi{padding:14px 10px;gap:7px}.est-icon{width:24px;height:24px;flex-basis:24px}.est-pagos{grid-template-columns:1fr}.est-dona{max-width:165px}}
+@media(max-width:1000px){.est-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.est-graficos,.est-tablas{grid-template-columns:1fr}.est-pagos{grid-template-columns:1fr 1fr}.est-rango{border:0;padding-left:0}}
+@media(max-width:540px){.est-kpis,.est-pagos,.est-flujo{grid-template-columns:1fr}.est-consultar{margin-left:0}.est-opciones button{padding:8px 10px}.est-filtros{padding:12px}.est-chart{padding:0 4px}.est-chart svg{min-height:150px}}

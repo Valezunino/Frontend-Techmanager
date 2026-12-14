@@ -30,3 +30,12 @@ export function fechaArgentina(): string {
   const dato = (tipo: string) => partes.find(p => p.type === tipo)?.value ?? '';
   return `${dato('year')}-${dato('month')}-${dato('day')}`;
 }
+
+export type ResumenEstadistico = Pick<EstadisticaDiaria, 'cantidad_ventas' | 'total_vendido' | 'ticket_promedio' | 'ingresos' | 'egresos'>;
+export interface EstadisticaPeriodo extends Omit<EstadisticaDiaria, 'fecha'> {
+  desde: string;
+  hasta: string;
+  evolucion: { fecha: string; total: number }[];
+  categorias: { categoria_id: number; categoria: string; total: number }[];
+  anterior: ResumenEstadistico;
+}

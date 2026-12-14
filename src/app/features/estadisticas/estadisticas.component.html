@@ -1,18 +1,66 @@
-<section class="page-heading"><div><p class="kicker">MERCADO CENTRAL / INFORMES</p><h1>Estadísticas</h1><p class="muted">Conocé el rendimiento de tu comercio día a día.</p></div></section>
-<form class="panel toolbar mc-est-fecha" (ngSubmit)="cargar()"><label for="fecha">Fecha</label><input id="fecha" class="field" name="fecha" type="date" [(ngModel)]="fecha" required><button class="btn btn-primary" [disabled]="cargando() || !fecha">Consultar</button></form>
+<section class="page-heading est-titulo">
+  <div><p class="kicker">MERCADO CENTRAL / INFORMES</p><h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21V12h4v9M10 21V7h4v14M17 21V3h4v18"/></svg>Estadísticas</h1><p class="muted">Analizá el rendimiento de tu comercio en diferentes períodos.</p></div>
+</section>
+<form class="panel est-filtros" (ngSubmit)="cargar()">
+  <strong>Período:</strong>
+  <div class="est-opciones" role="group" aria-label="Período de estadísticas">
+    @for(o of opciones;track o.valor){<button type="button" [class.activo]="periodo===o.valor" [attr.aria-pressed]="periodo===o.valor" [disabled]="cargando()" (click)="seleccionar(o.valor)">{{o.texto}}</button>}
+    <button type="button" [class.activo]="periodo==='personalizado'" [attr.aria-pressed]="periodo==='personalizado'" [disabled]="cargando()" (click)="seleccionar('personalizado')">Personalizado</button>
+  </div>
+  @if(periodo==='personalizado'){
+    <div class="est-fechas"><label for="desde">Desde</label><input id="desde" name="desde" class="field" type="date" [(ngModel)]="desde" [max]="hoy" [disabled]="cargando()" required><label for="hasta">Hasta</label><input id="hasta" name="hasta" class="field" type="date" [(ngModel)]="hasta" [max]="hoy" [min]="desde" [disabled]="cargando()" required></div>
+  }@else{<span class="est-rango">{{fechaCompleta(desde)}} – {{fechaCompleta(hasta)}}</span>}
+  <button class="btn btn-primary est-consultar" type="submit" [disabled]="cargando()">Consultar</button>
+</form>
 @if(error()){<p class="error" role="alert">{{error()}}</p>}
-@if(cargando()){<div class="panel empty-state">Consultando estadísticas…</div>}
+@if(cargando()){<div class="panel empty-state" role="status">Consultando estadísticas…</div>}
 @if(datos();as d){
-  <p class="muted">Resultados de {{d.fecha}}</p>
-  <div class="stats-grid">
-    <article class="stat-card"><span class="stat-label">Total vendido</span><div class="mc-est-valor">{{moneda(d.total_vendido)}}</div></article>
-    <article class="stat-card"><span class="stat-label">Ventas realizadas</span><div class="mc-est-valor">{{d.cantidad_ventas}}</div></article>
-    <article class="stat-card"><span class="stat-label">Ticket promedio</span><div class="mc-est-valor">{{moneda(d.ticket_promedio)}}</div></article>
-    <article class="stat-card"><span class="stat-label">Movimientos manuales netos</span><div class="mc-est-valor">{{moneda(d.ingresos-d.egresos)}}</div></article>
+  <p class="est-periodo muted">Resultados del {{fechaCompleta(d.desde)}} al {{fechaCompleta(d.hasta)}}</p>
+  <div class="est-kpis">
+    @for(k of tarjetas();track k.titulo){
+      <article class="stat-card est-kpi" [class.est-total]="k.clase==='total'" [class.est-negativo]="k.clase==='negativo'">
+        <svg class="est-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          @switch(k.icono){
+            @case('dinero'){<path d="M8 3h8l-2 4c4 3 6 6 6 10 0 3-3 4-8 4s-8-1-8-4c0-4 2-7 6-10zM9 13h5a1.5 1.5 0 0 1 0 3h-4m2-5v7"/>}
+            @case('carrito'){<path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/>}
+            @case('ticket'){<path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1"/>}
+            @default{<ellipse cx="9" cy="5" rx="6" ry="3"/><path d="M3 5v10c0 2 4 4 8 3M3 10c0 2 3 3 6 3"/><ellipse cx="16" cy="12" rx="5" ry="3"/><path d="M11 12v6c0 4 10 4 10 0v-6"/>}
+          }
+        </svg>
+        <div class="est-kpi-contenido"><span>{{k.titulo}}</span><strong>{{k.valor}}</strong>
+          @if(variacion(k.actual,k.anterior);as cambio){<small class="est-cambio" [class.baja]="cambio<0">{{cambio>0?'↑':'↓'}} {{cambio>0?'+':''}}{{porcentajeTexto(cambio)}} <span>vs. período anterior</span></small>}
+          @else if(k.anterior===0){<small class="muted">Sin base de comparación</small>}
+          @else{<small class="muted">Sin cambios vs. período anterior</small>}
+        </div>
+      </article>
+    }
   </div>
-  <div class="cards-2">
-    <section class="panel"><div class="panel-head"><h2>Ventas por medio de pago</h2></div><div class="panel-body">@for(m of d.medios_pago;track m.medio_pago){<div class="mc-est-barra"><div><strong>{{m.medio_pago}}</strong><span>{{moneda(m.total)}} · {{m.cantidad_ventas}} ventas</span></div><div class="mc-est-fondo"><div [style.width.%]="porcentaje(m.total,d.total_vendido)"></div></div></div>}@empty{<p class="muted">No hay ventas para este día.</p>}</div></section>
-    <section class="panel"><div class="panel-head"><h2>Movimientos de efectivo</h2></div><div class="panel-body"><div class="mc-est-flujo"><div><span>Ingresos manuales</span><strong>{{moneda(d.ingresos)}}</strong></div><div><span>Egresos manuales</span><strong>{{moneda(d.egresos)}}</strong></div></div><p class="muted">No se suman como ventas. El saldo de una caja se consulta en su propio módulo.</p></div></section>
+  <div class="est-graficos">
+    <section class="panel est-panel">
+      <div class="est-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 18 6-7 5 4 7-10m-6 0h6v6"/></svg><h2>Evolución de ventas</h2></div>
+      <div class="est-chart">
+        <svg viewBox="0 0 640 250" role="img" aria-label="Importe vendido por día">
+          <defs><linearGradient id="est-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#65c786" stop-opacity=".40"/><stop offset="100%" stop-color="#65c786" stop-opacity=".04"/></linearGradient></defs>
+          @for(t of [0,1,2,3,4];track t){<line x1="76" x2="612" [attr.y1]="30+t*46" [attr.y2]="30+t*46" stroke="#dfe7e2"/><text x="68" [attr.y]="34+t*46" text-anchor="end">{{importeEje(maximo()*(4-t)/4)}}</text>}
+          @if(area()){<polygon [attr.points]="area()" fill="url(#est-area)"/><polyline [attr.points]="linea()" fill="none" stroke="#159447" stroke-width="2.8" stroke-linejoin="round"/>}
+          @for(pt of puntos();track pt.fecha;let i=$index){
+            <circle [attr.cx]="pt.x" [attr.cy]="pt.y" r="3.8" fill="white" stroke="#159447" stroke-width="2"><title>{{fechaCompleta(pt.fecha)}}: {{moneda(pt.total)}}</title></circle>
+            @if(mostrarEtiqueta(i,puntos().length)){<text [attr.x]="pt.x" y="237" text-anchor="middle">{{fechaCorta(pt.fecha)}}</text>}
+          }
+        </svg>
+      </div>
+    </section>
+    <section class="panel est-panel">
+      <div class="est-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v10h10A10 10 0 0 0 12 2zM9 3a10 10 0 1 0 12 12"/></svg><h2>Ventas por medio de pago</h2></div>
+      <div class="est-pagos">
+        <div class="est-dona" [style.background]="dona()"><div><strong>{{moneda(d.total_vendido)}}</strong><span>Total</span></div></div>
+        <div class="est-leyenda">@for(m of medios();track m.medio){<div class="est-medio"><i [style.background]="m.color"></i><div><strong>{{m.nombre}}</strong><small>{{moneda(m.total)}}</small></div><b>{{porcentajeTexto(porcentaje(m.total,d.total_vendido))}}</b></div>}</div>
+      </div>
+    </section>
   </div>
-  <section class="panel mc-est-tabla"><div class="panel-head"><h2>Productos más vendidos por importe</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Producto</th><th>Cantidad</th><th>Total</th><th>Participación</th></tr></thead><tbody>@for(p of d.productos;track p.producto_id+'|'+p.nombre_producto+'|'+p.unidad_venta){<tr><td>{{p.nombre_producto}}</td><td>{{p.cantidad}} {{p.unidad_venta==='KG'?'kg':'u.'}}</td><td><strong>{{moneda(p.total)}}</strong></td><td><div class="mc-est-participacion"><div class="mc-est-fondo"><div [style.width.%]="porcentaje(p.total,d.total_vendido)"></div></div><span>{{porcentaje(p.total,d.total_vendido).toFixed(1)}} %</span></div></td></tr>}@empty{<tr><td colspan="4">Todavía no hay productos vendidos para este día.</td></tr>}</tbody></table></div></section>
+  <div class="est-tablas">
+    <section class="panel est-panel"><div class="est-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8v7a4 4 0 0 1-8 0zM8 5H3v3a5 5 0 0 0 5 5m8-8h5v3a5 5 0 0 1-5 5m-4 1v5m-5 2h10"/></svg><h2>Productos más vendidos</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Producto</th><th>Cantidad</th><th>Total</th></tr></thead><tbody>@for(p of d.productos;track p.producto_id+'|'+p.nombre_producto+'|'+p.unidad_venta){<tr><td>{{p.nombre_producto}}</td><td>{{cantidad(p.cantidad)}} {{p.unidad_venta==='KG'?'kg':'u.'}}</td><td><strong>{{moneda(p.total)}}</strong></td></tr>}@empty{<tr><td colspan="3" class="muted">No hay ventas en este período.</td></tr>}</tbody></table></div></section>
+    <section class="panel est-panel"><div class="est-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 10 6-10 6L2 8zM2 12l10 6 10-6M2 16l10 6 10-6"/></svg><h2>Ventas por categoría</h2></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Categoría</th><th>Total</th><th>Participación</th></tr></thead><tbody>@for(c of d.categorias;track c.categoria_id){<tr><td>{{c.categoria}}</td><td><strong>{{moneda(c.total)}}</strong></td><td><div class="est-participacion"><div class="est-barra"><div [style.width.%]="porcentaje(c.total,d.total_vendido)"></div></div><span>{{porcentajeTexto(porcentaje(c.total,d.total_vendido))}}</span></div></td></tr>}@empty{<tr><td colspan="3" class="muted">No hay ventas en este período.</td></tr>}</tbody></table></div><p class="est-nota muted">Según las categorías actuales del catálogo.</p></section>
+  </div>
+  <section class="panel est-panel est-efectivo"><div class="est-head"><h2>Movimientos de efectivo</h2></div><div class="est-flujo"><div><span>Ingresos manuales</span><strong>{{moneda(d.ingresos)}}</strong></div><div><span>Egresos manuales</span><strong>{{moneda(d.egresos)}}</strong></div></div><p class="est-nota muted">No se suman como ventas. El saldo de caja se consulta en su propio módulo.</p></section>
 }
